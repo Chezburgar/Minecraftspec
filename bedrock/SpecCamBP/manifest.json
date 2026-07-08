@@ -1,0 +1,30 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "SpecCam for Bedrock",
+    "description": "Spectator camera add-on: tripod cam, keyframed cinematic paths with easing, and orbit shots. Run /speccam:help in chat.",
+    "uuid": "44e13a67-6298-4788-8f0d-b0bf305250e3",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 80]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "eaf41c4d-b0bb-4023-b999-d2a8fe610150",
+      "version": [1, 0, 0]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "15e22a0a-e185-4d00-bde7-40d434ff8c05",
+      "version": [1, 0, 0],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    }
+  ]
+}

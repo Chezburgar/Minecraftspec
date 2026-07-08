@@ -1,6 +1,10 @@
 # SpecCam 🎥
 
-A high-quality **spectator camera mod for Minecraft** (Fabric, 1.21.1) with a **web control panel**.
+A high-quality **spectator camera mod for Minecraft** — available for **Java Edition** (Fabric, 1.21.1) with a **web control panel**, and for **Bedrock Edition** as a native Add-On.
+
+- **Java Edition** — the Fabric mod described below.
+- **Bedrock Edition** — see [`bedrock/`](bedrock/README.md): a behavior pack built on the official Camera Script API with `/speccam:` slash commands (tripod cam, keyframed paths with easing, orbit). Install via [`bedrock/SpecCam.mcpack`](bedrock/SpecCam.mcpack).
+- **Web control panel** — live at **https://chezburgar.github.io/Minecraftspec/** (drives the Java mod over a local WebSocket).
 
 - 🕊 **Free camera** — detach from your player and fly anywhere with smooth, weighted movement
 - 🎬 **Keyframed cinematic paths** — Catmull-Rom splines with easing, per-keyframe FOV (dolly zooms!), looping, adjustable playback speed
