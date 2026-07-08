@@ -1,0 +1,12 @@
+{
+  "name": "speccam-bedrock-bridge",
+  "version": "1.0.0",
+  "description": "Connects the SpecCam web panel to Minecraft Bedrock via the game's /connect websocket",
+  "main": "bridge.js",
+  "scripts": {
+    "start": "node bridge.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

@@ -16,5 +16,9 @@ bin/
 run/
 remappedSrc/
 
+# Node (bedrock-bridge)
+node_modules/
+package-lock.json
+
 # OS
 .DS_Store
