@@ -38,6 +38,17 @@
 <!-- ============================ CAMERA ============================ -->
 <section id="tab-camera" class="tab-panel active">
   <div class="grid">
+    <div class="card wide">
+      <h2>Live preview <span class="badge">see what the camera sees</span></h2>
+      <div class="preview-wrap">
+        <video id="previewVideo" autoplay muted playsinline></video>
+        <div id="previewOverlay" class="preview-overlay">
+          <button id="previewBtn" class="primary">🖥 Show game view</button>
+          <p class="hint">Pick the <strong>Minecraft window</strong> in the popup — the game view then appears here, following the spectator camera live.</p>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <h2>Mode</h2>
       <div class="mode-row">
@@ -46,7 +57,7 @@
         <button class="mode-btn" data-mode="orbit">🔄 Orbit</button>
         <button class="mode-btn" data-mode="follow">🎯 Follow</button>
       </div>
-      <p class="hint">Free mode: fly in-game with your movement keys (WASD + jump/sneak, sprint to boost). Press <kbd>F6</kbd> in-game to toggle.</p>
+      <p class="hint">Free mode: on Java, fly in-game with your movement keys (<kbd>F6</kbd> toggles). On Bedrock (via the bridge), your player input is frozen while the camera is detached — drive the camera with the Move &amp; look pad, and press <em>Off</em> to get control back.</p>
 
       <h2>Live camera</h2>
       <div class="pose-grid">
@@ -236,6 +247,14 @@
       <li><strong>Open this page</strong> on the same computer, keep the port at <code>8777</code>, and press <em>Connect</em>. The status pill turns green when linked.</li>
     </ol>
 
+    <h2>Bedrock Edition</h2>
+    <ol>
+      <li>Double-click <code>Start SpecCam Bridge.cmd</code> in the <code>bedrock-bridge</code> folder (or run <code>npm start</code> there). It opens this panel automatically at <code>http://localhost:8777</code>.</li>
+      <li>In Minecraft Bedrock, open a world with <strong>cheats ON</strong> and <em>Settings → General → Require Encrypted Websockets</em> <strong>OFF</strong>, then in chat run: <code>/connect ws://localhost:19131</code>.</li>
+      <li>Press <em>Connect</em> here — the pill shows <em>Connected — Bedrock</em>. While a camera mode is active your player input is frozen (so you don't wander off); press <em>Off</em> to restore it. FOV, 4K capture and cosmetics are Java-only.</li>
+      <li>Use <em>Live preview</em> on the Camera tab to see the game view inside this page, and <kbd>Win</kbd>+<kbd>G</kbd> to record.</li>
+    </ol>
+
     <h2>In-game hotkeys</h2>
     <table>
       <tr><td><kbd>F6</kbd></td><td>Toggle the spectator camera (free-fly mode)</td></tr>
@@ -262,6 +281,8 @@
       <tr><td><strong>Page served over HTTPS won't connect</strong></td><td>Browsers block <code>ws://localhost</code> from some HTTPS pages. Open the panel from the local <code>web/index.html</code> file, or serve it over plain HTTP.</td></tr>
       <tr><td><strong>Camera won't move</strong></td><td>You must be inside a world. Free-mode flight uses your normal movement keys; make sure the Minecraft window has focus for keyboard flight, or use the Move &amp; look pad here.</td></tr>
       <tr><td><strong>8K capture fails</strong></td><td>Very large framebuffers need lots of VRAM. Try 4K, close shader packs, or lower render distance.</td></tr>
+      <tr><td><strong>Bedrock: buttons do nothing</strong></td><td>Watch for red error toasts here and messages in the bridge window — they show exactly what the game rejected. Usual causes: cheats are OFF in the world, or <code>/connect</code> wasn't run this session (it must be re-run every time you open the world).</td></tr>
+      <tr><td><strong>Bedrock: stuck floating / controls frozen</strong></td><td>Press <em>Off</em> here, or in game chat run <code>/camera @s clear</code> and <code>/inputpermission set @s movement enabled</code>.</td></tr>
     </table>
 
     <h2>Safety &amp; fairness</h2>

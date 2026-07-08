@@ -11,26 +11,29 @@ middle and translates the panel's JSON protocol into Bedrock `/camera` commands:
 web panel  ──ws://127.0.0.1:8777──►  bridge  ◄──/connect ws://localhost:19131──  Minecraft
 ```
 
-## Setup (once)
+## Use (no terminal needed)
 
-```bash
-cd bedrock-bridge
-npm install
-```
-
-Requirements: Node.js 18+, Minecraft Bedrock 1.19.50+ (any recent version).
-
-## Use
-
-1. **Start the bridge:** `npm start` (leave the terminal open).
+1. **Double-click `Start SpecCam Bridge.cmd`** — it installs dependencies on first run,
+   starts the bridge, and opens the panel at `http://localhost:8777` automatically.
+   (The GitHub Pages panel works too; the local one avoids browser https/ws quirks.)
 2. **In Minecraft**, open a world with **cheats/commands enabled**, and make sure
    **Settings → General → Require Encrypted Websockets** is **OFF**. Then in chat:
    ```
    /connect ws://localhost:19131
    ```
-   You'll see "§b[SpecCam] Bridge connected" in chat.
-3. **Open the panel** — https://chezburgar.github.io/Minecraftspec/ — keep port `8777`
-   and press **Connect**.
+   You'll see "[SpecCam] Bridge connected" in chat. (`/connect` must be re-run each
+   time you open the world.)
+3. In the panel press **Connect** — the pill shows **Connected — Bedrock**.
+
+Requirements: Node.js 18+, Minecraft Bedrock 1.19.50+ (any recent version).
+
+While a camera mode is active the bridge **freezes your player's own controls**
+(`/inputpermission`) so your keyboard drives nothing but the camera — pressing **Off**
+restores them. If anything is ever stuck: `/camera @s clear` and
+`/inputpermission set @s movement enabled` in chat.
+
+Any command the game rejects is shown as a red toast in the panel and logged in the
+bridge window — if buttons "do nothing", read those messages (usually: cheats are off).
 
 Now the Camera tab (free cam, nudge pad, teleport), Path Editor (keyframes, easing,
 play/loop), Orbit and Follow modes all drive the Bedrock camera live.

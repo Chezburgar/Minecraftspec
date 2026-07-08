@@ -48,6 +48,9 @@ function connect() {
     try { msg = JSON.parse(event.data); } catch { return; }
     if (msg.event === "state") {
       state = msg;
+      if (msg.backend === "bedrock-bridge") {
+        setConnStatus("on", msg.gameConnected ? "Connected — Bedrock" : "Bridge only — run /connect in game");
+      }
       renderState();
     } else if (msg.event === "error") {
       toast(msg.message, "error");
@@ -182,6 +185,33 @@ function toast(text, kind) {
 
 document.addEventListener("DOMContentLoaded", () => {
   $("connectBtn").addEventListener("click", connect);
+
+  // Live preview — mirrors the Minecraft window into the page via screen share.
+  let previewStream = null;
+  $("previewBtn").addEventListener("click", async () => {
+    if (previewStream) {
+      previewStream.getTracks().forEach((t) => t.stop());
+      return; // 'ended' handler resets the UI
+    }
+    try {
+      previewStream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 30 },
+        audio: false,
+      });
+    } catch {
+      toast("Preview cancelled — pick the Minecraft window to see the game here", "error");
+      return;
+    }
+    $("previewVideo").srcObject = previewStream;
+    $("previewOverlay").classList.add("hidden");
+    $("previewBtn").textContent = "🖥 Stop preview";
+    previewStream.getVideoTracks()[0].addEventListener("ended", () => {
+      previewStream = null;
+      $("previewVideo").srcObject = null;
+      $("previewOverlay").classList.remove("hidden");
+      $("previewBtn").textContent = "🖥 Show game view";
+    });
+  });
 
   // Tabs
   document.querySelectorAll(".tab").forEach((tab) => {

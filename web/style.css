@@ -351,3 +351,52 @@ footer {
   header, nav, main, footer { padding-left: 14px; padding-right: 14px; }
   .pose-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- live preview ---------- */
+
+.preview-wrap {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #05070c;
+  border: 1px solid var(--border);
+  aspect-ratio: 16 / 9;
+  max-height: 420px;
+}
+
+.preview-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.preview-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 16px;
+  background: rgba(5, 7, 12, 0.55);
+}
+
+.preview-overlay .hint { max-width: 420px; }
+
+/* While streaming: shrink to a small stop button in the corner */
+.preview-overlay.hidden {
+  inset: auto 10px 10px auto;
+  padding: 0;
+  background: none;
+}
+
+.preview-overlay.hidden .hint { display: none; }
+
+.preview-overlay.hidden button {
+  opacity: 0.75;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+}

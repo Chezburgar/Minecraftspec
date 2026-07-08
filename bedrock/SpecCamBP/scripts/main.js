@@ -16,6 +16,7 @@ import {
   CustomCommandParamType,
   CustomCommandStatus,
 } from "@minecraft/server";
+import * as mc from "@minecraft/server";
 
 // ---------- per-player session state ----------
 
@@ -52,6 +53,25 @@ function resolveEase(name, fallback) {
   return EASE_LOOKUP.get(String(name).replace(/_/g, "").toLowerCase()) ?? fallback;
 }
 
+// Freeze/unfreeze the player's own controls while the camera is detached, so
+// WASD/mouse don't drag the invisible player around mid-shot.
+function setInput(player, enabled) {
+  try {
+    const ip = player.inputPermissions;
+    if (!ip) return;
+    const cat = mc.InputPermissionCategory;
+    if (cat && typeof ip.setPermissionCategoryEnabled === "function") {
+      ip.setPermissionCategoryEnabled(cat.Movement, enabled);
+      ip.setPermissionCategoryEnabled(cat.Camera, enabled);
+    } else {
+      ip.movementEnabled = enabled;
+      ip.cameraEnabled = enabled;
+    }
+  } catch {
+    // older game build without input permissions — camera still works
+  }
+}
+
 // ---------- camera actions ----------
 
 function stopAll(player, announce) {
@@ -64,8 +84,9 @@ function stopAll(player, announce) {
   }
   if (s.active) {
     player.camera.clearCamera();
+    setInput(player, true);
     s.active = false;
-    if (announce) msg(player, "Camera returned to player.");
+    if (announce) msg(player, "Camera returned to player — controls restored.");
   }
 }
 
@@ -75,7 +96,7 @@ function camOn(player) {
   const pose = viewPose(player);
   player.camera.setCamera("minecraft:free", { location: pose.loc, rotation: pose.rot });
   s.active = true;
-  msg(player, "Tripod cam locked here — walk away and see yourself in third person. §7/speccam:cam off§r to return.");
+  msg(player, "Tripod cam locked here — §7/speccam:cam off§r to return. (Your controls still work in tripod mode.)");
 }
 
 function fade(player) {
@@ -123,6 +144,7 @@ function playPath(player, secondsPerSegment, easeName) {
 
   stopAll(player, false);
   s.active = true;
+  setInput(player, false);
 
   // Snap to the first keyframe, then ease through the rest.
   const first = s.keyframes[0];
@@ -158,6 +180,7 @@ function orbit(player, radius, secondsPerRev, height) {
 
   stopAll(player, false);
   s.active = true;
+  setInput(player, false);
 
   const center = player.getHeadLocation();
   let angle = 0;
