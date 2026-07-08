@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "dev.speccam.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "CameraMixin",
+    "EntityMixin",
+    "GameRendererMixin",
+    "HeldItemRendererMixin",
+    "KeyboardInputMixin",
+    "MinecraftClientAccessor",
+    "WindowAccessor"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "speccam",
+  "version": "${version}",
+  "name": "SpecCam",
+  "description": "High-quality spectator camera: free camera, keyframed cinematic paths, orbit and follow modes, 4K captures, cosmetic overlays, and a local web control panel.",
+  "authors": [
+    "chezburgar"
+  ],
+  "contact": {
+    "sources": "https://github.com/chezburgar/minecraftspec"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.speccam.SpecCamClient"
+    ]
+  },
+  "mixins": [
+    "speccam.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

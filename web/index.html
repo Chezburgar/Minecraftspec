@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpecCam — Spectator Camera Control Panel</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎥</text></svg>">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-icon">🎥</span>
+    <div>
+      <h1>SpecCam</h1>
+      <p class="tagline">Spectator camera control panel for Minecraft</p>
+    </div>
+  </div>
+  <div class="conn">
+    <label for="port">Port</label>
+    <input id="port" type="number" value="8777" min="1024" max="65535">
+    <button id="connectBtn" class="primary">Connect</button>
+    <span id="connStatus" class="status status-off">Disconnected</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab active" data-tab="camera">Camera</button>
+  <button class="tab" data-tab="path">Path Editor</button>
+  <button class="tab" data-tab="capture">4K Capture</button>
+  <button class="tab" data-tab="cosmetics">Cosmetics</button>
+  <button class="tab" data-tab="help">Instructions</button>
+</nav>
+
+<main>
+
+<!-- ============================ CAMERA ============================ -->
+<section id="tab-camera" class="tab-panel active">
+  <div class="grid">
+    <div class="card">
+      <h2>Mode</h2>
+      <div class="mode-row">
+        <button class="mode-btn" data-mode="off">⏻ Off</button>
+        <button class="mode-btn" data-mode="free">🕊 Free</button>
+        <button class="mode-btn" data-mode="orbit">🔄 Orbit</button>
+        <button class="mode-btn" data-mode="follow">🎯 Follow</button>
+      </div>
+      <p class="hint">Free mode: fly in-game with your movement keys (WASD + jump/sneak, sprint to boost). Press <kbd>F6</kbd> in-game to toggle.</p>
+
+      <h2>Live camera</h2>
+      <div class="pose-grid">
+        <div><span class="pose-label">X</span><span id="poseX" class="pose-val">—</span></div>
+        <div><span class="pose-label">Y</span><span id="poseY" class="pose-val">—</span></div>
+        <div><span class="pose-label">Z</span><span id="poseZ" class="pose-val">—</span></div>
+        <div><span class="pose-label">Yaw</span><span id="poseYaw" class="pose-val">—</span></div>
+        <div><span class="pose-label">Pitch</span><span id="posePitch" class="pose-val">—</span></div>
+        <div><span class="pose-label">Mode</span><span id="poseMode" class="pose-val">—</span></div>
+      </div>
+
+      <h2>Teleport camera</h2>
+      <div class="inline-form">
+        <input id="tpX" type="number" step="0.5" placeholder="X">
+        <input id="tpY" type="number" step="0.5" placeholder="Y">
+        <input id="tpZ" type="number" step="0.5" placeholder="Z">
+        <button id="tpBtn">Go</button>
+        <button id="tpToPlayerBtn" title="Move camera to the player">To player</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Move &amp; look</h2>
+      <div class="pad-wrap">
+        <div class="pad">
+          <button data-nudge="fwd" title="Forward">▲</button>
+          <button data-nudge="left" title="Left">◀</button>
+          <button data-nudge="back" title="Back">▼</button>
+          <button data-nudge="right" title="Right">▶</button>
+        </div>
+        <div class="pad-side">
+          <button data-nudge="up" title="Up">⤒ Up</button>
+          <button data-nudge="down" title="Down">⤓ Down</button>
+        </div>
+        <div class="pad-side">
+          <button data-look="left" title="Pan left">⟲ Pan L</button>
+          <button data-look="right" title="Pan right">⟳ Pan R</button>
+          <button data-look="up" title="Tilt up">Tilt ↑</button>
+          <button data-look="down" title="Tilt down">Tilt ↓</button>
+        </div>
+      </div>
+      <label class="slider-label">Step size <span id="stepVal">2</span> blocks
+        <input id="stepSize" type="range" min="0.5" max="16" step="0.5" value="2">
+      </label>
+      <label class="slider-label">Fly speed <span id="speedVal">12</span> blocks/s
+        <input id="speed" type="range" min="1" max="100" step="1" value="12">
+      </label>
+      <label class="slider-label">Field of view <span id="fovVal">default</span>
+        <input id="fov" type="range" min="10" max="120" step="1" value="70">
+      </label>
+      <button id="fovReset" class="ghost">Reset FOV to game setting</button>
+    </div>
+
+    <div class="card">
+      <h2>Orbit settings</h2>
+      <label class="slider-label">Radius <span id="orbitRadiusVal">8</span> blocks
+        <input id="orbitRadius" type="range" min="2" max="64" step="1" value="8">
+      </label>
+      <label class="slider-label">Height <span id="orbitHeightVal">3</span> blocks
+        <input id="orbitHeight" type="range" min="-8" max="32" step="0.5" value="3">
+      </label>
+      <label class="slider-label">Speed <span id="orbitSpeedVal">20</span> °/s
+        <input id="orbitSpeed" type="range" min="-90" max="90" step="1" value="20">
+      </label>
+      <button id="orbitApply" class="primary">Start orbit around player</button>
+
+      <h2>Follow settings</h2>
+      <label class="slider-label">Distance <span id="followDistVal">6</span> blocks
+        <input id="followDist" type="range" min="2" max="24" step="0.5" value="6">
+      </label>
+      <label class="slider-label">Height <span id="followHeightVal">2.5</span> blocks
+        <input id="followHeight" type="range" min="0" max="16" step="0.5" value="2.5">
+      </label>
+      <label class="slider-label">Smoothing <span id="followSmoothVal">0.12</span>
+        <input id="followSmooth" type="range" min="0.02" max="0.5" step="0.02" value="0.12">
+      </label>
+      <button id="followApply" class="primary">Start follow camera</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PATH ============================ -->
+<section id="tab-path" class="tab-panel">
+  <div class="grid">
+    <div class="card wide">
+      <h2>Keyframes <span id="kfCount" class="badge">0</span></h2>
+      <p class="hint">Fly the camera to a spot, then add a keyframe. The camera glides through keyframes on a smooth Catmull-Rom spline. In-game: <kbd>F7</kbd> adds a keyframe, <kbd>F8</kbd> plays/stops.</p>
+      <div class="btn-row">
+        <button id="addKfBtn" class="primary">＋ Add keyframe at camera</button>
+        <button id="clearPathBtn" class="danger">Clear all</button>
+        <button id="exportPathBtn">Export JSON</button>
+        <button id="importPathBtn">Import JSON</button>
+        <input id="importFile" type="file" accept=".json" hidden>
+      </div>
+      <div id="kfList" class="kf-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Playback</h2>
+      <label class="slider-label">Playback speed <span id="pathSpeedVal">1.0</span>×
+        <input id="pathSpeed" type="range" min="0.1" max="4" step="0.1" value="1">
+      </label>
+      <label class="check-label"><input id="pathLoop" type="checkbox"> Loop path</label>
+      <label class="slider-label">Easing
+        <select id="easing">
+          <option value="ease_in_out" selected>Ease in-out (smooth)</option>
+          <option value="smooth">Extra smooth</option>
+          <option value="ease_in">Ease in</option>
+          <option value="ease_out">Ease out</option>
+          <option value="linear">Linear</option>
+        </select>
+      </label>
+      <div class="btn-row">
+        <button id="playPathBtn" class="primary big">▶ Play path</button>
+        <button id="stopPathBtn" class="danger big">■ Stop</button>
+      </div>
+      <p class="hint">Total duration: <span id="pathDuration">0</span>s. Keyframe FOV animates too — set different FOVs for dolly-zoom shots.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CAPTURE ============================ -->
+<section id="tab-capture" class="tab-panel">
+  <div class="grid">
+    <div class="card">
+      <h2>High-resolution capture</h2>
+      <p class="hint">Renders one frame at the chosen resolution — independent of your monitor — and saves it to <code>screenshots/speccam/</code> inside your Minecraft folder.</p>
+      <div class="res-row">
+        <button class="res-btn" data-w="1920" data-h="1080">1080p</button>
+        <button class="res-btn" data-w="2560" data-h="1440">1440p</button>
+        <button class="res-btn active" data-w="3840" data-h="2160">4K</button>
+        <button class="res-btn" data-w="7680" data-h="4320">8K</button>
+      </div>
+      <div class="inline-form">
+        <input id="capW" type="number" value="3840" min="320" max="15360"> ×
+        <input id="capH" type="number" value="2160" min="240" max="8640">
+      </div>
+      <button id="captureBtn" class="primary big">📸 Capture now</button>
+      <p class="hint">Tip: combine with a playing path plus cosmetics for cinematic stills. 8K needs a GPU with plenty of VRAM.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ COSMETICS ============================ -->
+<section id="tab-cosmetics" class="tab-panel">
+  <div class="grid">
+    <div class="card">
+      <h2>Styles <span class="badge free-badge">all free — for everyone</span></h2>
+      <p class="hint">Cosmetic looks are applied as overlays while the camera is active. Every style is free and available to all players equally — no unlocks, no purchases.</p>
+      <div class="style-row">
+        <button class="style-btn" data-style="clean">✨ Clean</button>
+        <button class="style-btn" data-style="cinema">🎬 Cinema</button>
+        <button class="style-btn" data-style="vintage">📼 Vintage</button>
+        <button class="style-btn" data-style="noir">🌑 Noir</button>
+        <button class="style-btn" data-style="dream">💭 Dream</button>
+        <button class="style-btn" data-style="action">💥 Action</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Fine-tune</h2>
+      <label class="slider-label">Vignette <span id="vignetteVal">0</span>%
+        <input id="vignette" type="range" min="0" max="100" step="1" value="0">
+      </label>
+      <label class="slider-label">Letterbox bars <span id="letterboxVal">0</span>%
+        <input id="letterbox" type="range" min="0" max="40" step="1" value="0">
+      </label>
+      <label class="slider-label">Color tint
+        <span class="tint-row"><input id="tintColor" type="color" value="#0e2a33">
+        strength <input id="tintStrength" type="range" min="0" max="60" step="1" value="0">
+        <span id="tintStrengthVal">0</span>%</span>
+      </label>
+      <label class="check-label"><input id="ruleOfThirds" type="checkbox"> Rule-of-thirds grid (framing aid)</label>
+      <label class="check-label"><input id="recIndicator" type="checkbox"> Blinking REC indicator</label>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ HELP ============================ -->
+<section id="tab-help" class="tab-panel">
+  <div class="card wide help">
+    <h2>Getting started</h2>
+    <ol>
+      <li><strong>Install Fabric Loader</strong> for Minecraft 1.21.1 from <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener">fabricmc.net</a>, and download the <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener">Fabric API</a> mod.</li>
+      <li><strong>Install SpecCam:</strong> drop <code>speccam-1.0.0.jar</code> and the Fabric API jar into your <code>.minecraft/mods</code> folder (build the jar with <code>gradle build</code>, or grab it from the repository's releases/CI artifacts).</li>
+      <li><strong>Launch Minecraft</strong> with the Fabric profile and join any world. SpecCam automatically starts its local control server on <code>ws://127.0.0.1:8777</code> (change the port in <code>config/speccam.json</code>).</li>
+      <li><strong>Open this page</strong> on the same computer, keep the port at <code>8777</code>, and press <em>Connect</em>. The status pill turns green when linked.</li>
+    </ol>
+
+    <h2>In-game hotkeys</h2>
+    <table>
+      <tr><td><kbd>F6</kbd></td><td>Toggle the spectator camera (free-fly mode)</td></tr>
+      <tr><td><kbd>F7</kbd></td><td>Add a keyframe at the current camera position</td></tr>
+      <tr><td><kbd>F8</kbd></td><td>Play / stop the camera path</td></tr>
+      <tr><td><kbd>F9</kbd></td><td>Capture a 4K screenshot</td></tr>
+      <tr><td><kbd>W A S D</kbd></td><td>Fly the camera (free mode)</td></tr>
+      <tr><td><kbd>Space</kbd> / <kbd>Shift</kbd></td><td>Fly up / down</td></tr>
+      <tr><td><kbd>Ctrl</kbd> (sprint)</td><td>Speed boost while flying</td></tr>
+    </table>
+    <p class="hint">All keys are rebindable in Minecraft's Controls screen under the "SpecCam" category.</p>
+
+    <h2>Making a cinematic shot</h2>
+    <ol>
+      <li>Press <kbd>F6</kbd> to detach the camera, and fly to your first shot position.</li>
+      <li>Add a keyframe (<kbd>F7</kbd> or the Path Editor tab), fly to the next position, add another — repeat.</li>
+      <li>Adjust each keyframe's time and FOV in the Path Editor, pick an easing, then press <em>Play path</em>.</li>
+      <li>While the path plays, trigger a 4K capture — or record your screen for video.</li>
+    </ol>
+
+    <h2>Troubleshooting</h2>
+    <table>
+      <tr><td><strong>Can't connect</strong></td><td>Minecraft must be running with the mod loaded, on the <em>same computer</em> as this page. Check the port matches <code>config/speccam.json</code>. The server only listens on localhost — that's intentional, for safety.</td></tr>
+      <tr><td><strong>Page served over HTTPS won't connect</strong></td><td>Browsers block <code>ws://localhost</code> from some HTTPS pages. Open the panel from the local <code>web/index.html</code> file, or serve it over plain HTTP.</td></tr>
+      <tr><td><strong>Camera won't move</strong></td><td>You must be inside a world. Free-mode flight uses your normal movement keys; make sure the Minecraft window has focus for keyboard flight, or use the Move &amp; look pad here.</td></tr>
+      <tr><td><strong>8K capture fails</strong></td><td>Very large framebuffers need lots of VRAM. Try 4K, close shader packs, or lower render distance.</td></tr>
+    </table>
+
+    <h2>Safety &amp; fairness</h2>
+    <p>The control server binds to <code>127.0.0.1</code> only — nothing outside your computer can reach it. The mod is fully client-side, and every cosmetic is free for every player: no unlockables, no paid tiers, no randomized rewards.</p>
+    <p class="hint">Note: the free camera can look at areas your player couldn't normally see. On multiplayer servers, check the rules before using any freecam-style tool.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>SpecCam · client-side Fabric mod for Minecraft 1.21.1 · MIT licensed</span>
+  <span id="toast" class="toast"></span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

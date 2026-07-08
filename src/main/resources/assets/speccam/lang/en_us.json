@@ -1,0 +1,7 @@
+{
+  "key.speccam.toggle": "Toggle Spectator Camera",
+  "key.speccam.play_path": "Play/Stop Camera Path",
+  "key.speccam.add_keyframe": "Add Keyframe at Camera",
+  "key.speccam.capture": "Capture 4K Screenshot",
+  "category.speccam": "SpecCam"
+}
